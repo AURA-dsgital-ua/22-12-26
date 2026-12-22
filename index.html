@@ -3,724 +3,381 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Календар особистих коментарів (1 вересня – 22 грудня 2026)</title>
-  <!-- Підключення Tailwind CSS -->
+  <title>Оцінювання якості освітньої комунікації</title>
+  <!-- Tailwind CSS для сучасної адаптивної верстки -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Шрифт Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    /* Базові стилі сторінки та шрифту */
     body {
       font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background-color: #f8fafc;
       color: #0f172a;
     }
 
-    .table-wrapper {
-      max-height: none;
-      overflow-y: visible;
-      overflow-x: auto;
-      border: 1px solid #cbd5e1;
-      border-radius: 0.75rem;
-      background-color: #ffffff;
-    }
-
-    .calendar-table {
+    /* Кастомне оформлення повзунків (range sliders) із зеленим акцентом */
+    input[type="range"].criteria-slider {
+      -webkit-appearance: none;
+      appearance: none;
       width: 100%;
-      border-collapse: collapse;
-      font-size: 10px;
-      line-height: 1.25;
-      min-width: 720px;
-    }
-
-    .calendar-table th {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background-color: #1e293b;
-      color: #ffffff;
-      padding: 6px 8px;
-      font-size: 11px;
-      font-weight: 600;
-      text-align: left;
-      border: 1px solid #334155;
-    }
-
-    .calendar-table td {
-      border: 1px solid #e2e8f0;
-      vertical-align: middle;
-    }
-
-    td.date-col {
-      width: 78px;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-      color: #64748b;
-      background: #f1f5f9;
-      font-weight: 600;
-      padding: 1px 6px;
-      height: 15px;
-    }
-
-    td.empty-cell {
-      height: 15px;
-      padding: 1px 4px;
-      background-color: #f8fafc;
-      color: #cbd5e1;
-      text-align: center;
-      border: 1px solid #e2e8f0;
-      user-select: none;
-    }
-
-    /* Коментар вчителя (без відповіді учениці) */
-    td.has-comment-teacher {
-      background-color: #dcfce7;
-      border-left: 3px solid #16a34a;
-      color: #14532d;
-      padding: 3px 6px;
-      font-weight: 500;
+      height: 8px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
       cursor: pointer;
-      vertical-align: top;
-      transition: background-color 0.15s ease;
     }
 
-    td.has-comment-teacher:hover {
-      background-color: #bbf7d0;
-    }
-
-    /* Коментар учениці (без відповіді вчителя) */
-    td.has-comment-student {
-      background-color: #fef3c7;
-      border-left: 3px solid #d97706;
-      color: #78350f;
-      padding: 3px 6px;
-      font-weight: 500;
+    input[type="range"].criteria-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #16a34a;
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
       cursor: pointer;
-      vertical-align: top;
-      transition: background-color 0.15s ease;
+      transition: transform 0.12s ease, background-color 0.12s ease;
     }
 
-    td.has-comment-student:hover {
-      background-color: #fde68a;
+    input[type="range"].criteria-slider::-webkit-slider-thumb:hover {
+      background: #15803d;
+      transform: scale(1.08);
     }
 
-    tr.month-divider td {
-      background-color: #e2e8f0;
-      color: #334155;
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 3px 8px;
-      border: 1px solid #cbd5e1;
+    input[type="range"].criteria-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #16a34a;
+      border: 3px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
     }
 
-    .contrast-bar {
-      display: flex;
-      height: 24px;
-      width: 100%;
-      border-radius: 6px;
-      overflow: hidden;
-      border: 1px solid #cbd5e1;
+    input[type="range"].criteria-slider:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.25);
     }
 
-    .contrast-empty {
-      width: 87.6%;
-      background-color: #e2e8f0;
-      color: #334155;
-      font-size: 11px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      white-space: nowrap;
-      padding: 0 8px;
-    }
-
-    .contrast-teacher {
-      width: 10.6%;
-      background-color: #16a34a;
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      white-space: nowrap;
-      padding: 0 4px;
-    }
-
-    .contrast-student {
-      width: 1.8%;
-      background-color: #d97706;
-      color: #ffffff;
-      font-size: 10px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      white-space: nowrap;
-    }
-
-    @keyframes modalFadeIn {
-      from { opacity: 0; transform: translateY(6px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .modal-animate {
-      animation: modalFadeIn 0.18s ease-out forwards;
-    }
-
-    @media print {
-      body { background-color: #ffffff; }
-      .no-print { display: none !important; }
-      .table-wrapper { border: none; overflow: visible; }
-      .calendar-table th {
-        position: static;
-        background-color: #1e293b !important;
-        color: #ffffff !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+    /* Плавна поява блоку підсумку */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
       }
-      td.has-comment-teacher {
-        background-color: #dcfce7 !important;
-        border-left: 3px solid #16a34a !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+      to {
+        opacity: 1;
+        transform: translateY(0);
       }
-      td.has-comment-student {
-        background-color: #fef3c7 !important;
-        border-left: 3px solid #d97706 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      td.empty-cell {
-        background-color: #f8fafc !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      .contrast-empty, .contrast-teacher, .contrast-student {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
+    }
+
+    .result-animate {
+      animation: fadeSlideUp 0.22s ease-out forwards;
     }
   </style>
 </head>
-<body class="min-h-screen antialiased">
-  <div class="w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6">
+<body class="min-h-screen flex items-start sm:items-center justify-center px-3 py-6 sm:px-6 sm:py-10 antialiased">
+  <!-- Головна картка опитувальника -->
+  <main class="w-full max-w-3xl bg-white border border-slate-200 rounded-2xl shadow-sm p-5 sm:p-8">
     <!-- Заголовок -->
-    <header class="mb-5">
-      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
-        <div>
-          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-300 text-slate-800 text-xs font-medium mb-2">
-            <span class="w-2 h-2 rounded-full bg-green-600"></span>
-            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-            Google Classroom • Світлана Миколаївна Святобатько
-          </div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-            Календар особистих коментарів (1 вересня – 22 грудня 2026)
-          </h1>
-          <p class="mt-1 text-xs sm:text-sm text-slate-600">
-            Уся хронологія за <span class="font-semibold text-slate-800">113 днів</span>: наочний доказ того, що особисті коментарі в Google Classroom <span class="font-semibold text-slate-900">не є активним двостороннім каналом комунікації</span> (<span class="text-green-800 font-medium">25 коментарів вчителя</span> без відповідей учениці та <span class="text-amber-800 font-medium">2 коментарі учениці 15–16.09</span> без відповіді вчителя).
-          </p>
-        </div>
-        <button
-          type="button"
-          onclick="window.print()"
-          class="no-print self-start md:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 shadow-sm transition-colors"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
-          </svg>
-          Друк / PDF
-        </button>
+    <header class="mb-6 pb-5 border-b border-slate-100">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-50 border border-green-200 text-green-800 text-xs font-semibold mb-3">
+        <span class="w-2 h-2 rounded-full bg-green-600"></span>
+        Інтерактивна самооцінка • шкала 1–10
       </div>
+      <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+        Оцінювання якості освітньої комунікації
+      </h1>
+      <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+        Оцініть кожен із п’яти критеріїв від <span class="font-semibold text-slate-800">1</span> до <span class="font-semibold text-slate-800">10</span>, спираючись на дати, частоту та зміст коментарів у таблиці. Це допоможе сформувати власний неупереджений погляд на якість зворотного зв’язку.
+      </p>
     </header>
 
-    <!-- Ключовий кейс 15–16 вересня -->
-    <section class="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3.5 sm:p-4 shadow-sm">
-      <div class="flex flex-col sm:flex-row sm:items-start gap-3">
-        <div class="shrink-0 w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold text-sm">
-          !
+    <!-- Форма опитувальника -->
+    <form id="eduSurveyForm" class="space-y-6" novalidate>
+      <!-- Критерій 1 -->
+      <div class="pb-5 border-b border-slate-100">
+        <div class="flex items-start justify-between gap-3 mb-1">
+          <label for="q1" class="text-sm sm:text-base font-semibold text-slate-900">
+            1. Своєчасність зворотного зв’язку
+          </label>
+          <span
+            id="v1"
+            class="shrink-0 min-w-[38px] text-center font-bold text-sm bg-green-50 text-green-800 border border-green-200 px-2 py-0.5 rounded-lg"
+            aria-live="polite"
+          >5</span>
         </div>
-        <div class="text-xs sm:text-sm text-amber-950 leading-relaxed">
-          <div class="font-bold text-amber-900 mb-1">
-            Ключовий епізод: 15–16 вересня 2026 (Українська література) — учениця залишилася без відповіді, а робота з оцінкою 1/100
-          </div>
-          <p class="text-amber-900/90">
-            До завдання від 14.09 (<em>«Вислати відео вашої розповіді напам'ять»</em>, термін здачі — 15.09) учениця двічі зверталася в особистих коментарях: <strong>15.09</strong> — <em>«Не побачила завдання, можу здати завтра?»</em> та <strong>16.09</strong> — <em>«Будь ласка, дозвольте здати відео»</em>, а також прикріпила відеофайл <code>WIN_20260916...</code>. Жодної відповіді вчителя не надійшло, можливість повторної здачі була заблокована системою, а оцінка залишилася <strong>1 із 100</strong>.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4 компактні KPI-картки -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-4" aria-label="Зведена статистика">
-      <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-3 shadow-sm">
-        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Усього днів</p>
-        <p class="mt-1 text-xl sm:text-2xl font-bold text-slate-900">113</p>
-        <p class="text-[11px] text-slate-500">01.09.2026 – 22.12.2026</p>
-      </div>
-
-      <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-3 shadow-sm">
-        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Порожніх днів</p>
-        <p class="mt-1 text-xl sm:text-2xl font-bold text-slate-600">99</p>
-        <p class="text-[11px] text-slate-500">87.6% періоду (пауза 62 дні поспіль)</p>
-      </div>
-
-      <div class="bg-white rounded-xl border border-green-200 px-3.5 py-3 shadow-sm bg-green-50/40">
-        <p class="text-[11px] font-medium text-green-800 uppercase tracking-wider">Днів із коментарями</p>
-        <p class="mt-1 text-xl sm:text-2xl font-bold text-green-700">14</p>
-        <p class="text-[11px] text-green-800">12 дн. вчитель • 2 дн. учениця</p>
-      </div>
-
-      <div class="bg-white rounded-xl border border-slate-200 px-3.5 py-3 shadow-sm">
-        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Усього коментарів</p>
-        <p class="mt-1 text-xl sm:text-2xl font-bold text-slate-900">27</p>
-        <p class="text-[11px] text-slate-500">25 від вчителя • 2 від учениці</p>
-      </div>
-    </section>
-
-    <!-- Панель фільтрів -->
-    <section class="no-print bg-white rounded-xl border border-slate-200 p-3 shadow-sm mb-4">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="btnFilterAll" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-slate-900 text-white">
-            Усі дні (113)
-          </button>
-          <button type="button" id="btnFilterWithComments" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200">
-            Лише з коментарями (14)
-          </button>
-          <button type="button" id="btnFilterStudent" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100">
-            Без відповіді учениці (2 дні)
-          </button>
-        </div>
-
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
-          <select id="monthSelect" aria-label="Вибір місяця" class="w-full sm:w-44 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-green-600">
-            <option value="all">Усі місяці</option>
-            <option value="09">Вересень (30 дн.)</option>
-            <option value="10">Жовтень (31 дн.)</option>
-            <option value="11">Листопад (30 дн.)</option>
-            <option value="12">Грудень (22 дн.)</option>
-          </select>
-
-          <div class="relative flex-1 sm:w-72">
-            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
-            </svg>
-            <input type="text" id="searchInput" placeholder="Пошук за текстом, датою або темою..." class="w-full rounded-lg border border-slate-300 bg-white pl-8 pr-8 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-600" />
-            <button type="button" id="clearSearchBtn" class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-slate-700" title="Очистити пошук">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
+        <p class="text-xs sm:text-sm text-slate-500 mb-3">
+          Наскільки оперативно з’являлися коментарі відносно дат проведення уроків і термінів здачі робіт?
+        </p>
+        <div class="space-y-1.5">
+          <input
+            type="range"
+            id="q1"
+            min="1"
+            max="10"
+            value="5"
+            class="criteria-slider"
+            oninput="updateSliderValue('q1', 'v1')"
+          />
+          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500">
+            <span>1 — із великим запізненням</span>
+            <span class="text-right">10 — завжди вчасно</span>
           </div>
         </div>
       </div>
 
-      <div class="mt-2 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-        <span id="resultsCount">Показано: 113 днів</span>
-        <div class="flex flex-wrap items-center gap-3">
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-green-200 border-l-2 border-green-600 inline-block"></span> Коментар вчителя (без відповіді учениці)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-100 border-l-2 border-amber-600 inline-block"></span> Коментар учениці (без відповіді вчителя)</span>
+      <!-- Критерій 2 -->
+      <div class="pb-5 border-b border-slate-100">
+        <div class="flex items-start justify-between gap-3 mb-1">
+          <label for="q2" class="text-sm sm:text-base font-semibold text-slate-900">
+            2. Регулярність комунікації
+          </label>
+          <span
+            id="v2"
+            class="shrink-0 min-w-[38px] text-center font-bold text-sm bg-green-50 text-green-800 border border-green-200 px-2 py-0.5 rounded-lg"
+            aria-live="polite"
+          >5</span>
         </div>
-      </div>
-    </section>
-
-    <!-- Шкала контрасту -->
-    <section class="mb-3" aria-label="Шкала контрасту">
-      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-700 mb-1">
-        <span class="font-semibold">Співвідношення днів (1 вересня – 22 грудня 2026)</span>
-        <span><strong>99 порожніх днів (87.6%)</strong> • <strong class="text-green-700">12 днів вчителя (10.6%)</strong> • <strong class="text-amber-700">2 дні учениці (1.8%)</strong></span>
-      </div>
-      <div class="contrast-bar" role="img" aria-label="99 порожніх днів проти 12 днів вчителя та 2 днів учениці">
-        <div class="contrast-empty">99 порожніх днів (87.6%)</div>
-        <div class="contrast-teacher" title="12 днів із коментарями вчителя">12 дн.</div>
-        <div class="contrast-student" title="2 дні з коментарями учениці без відповіді (15–16.09)">2</div>
-      </div>
-    </section>
-
-    <!-- Таблиця-календар -->
-    <section class="table-wrapper shadow-sm mb-8">
-      <table class="calendar-table">
-        <thead>
-          <tr>
-            <th style="width: 78px;">Дата</th>
-            <th style="width: 30%;">Українська мова</th>
-            <th style="width: 36%;">Українська література</th>
-            <th style="width: 28%;">Зарубіжна література</th>
-          </tr>
-        </thead>
-        <tbody id="calendarTableBody"></tbody>
-      </table>
-
-      <div id="emptyState" class="hidden py-10 px-4 text-center">
-        <p class="text-sm font-semibold text-slate-800">Нічого не знайдено</p>
-        <p class="text-xs text-slate-500 mt-1">Спробуйте змінити параметри пошуку або обрати інший місяць.</p>
-      </div>
-    </section>
-  </div>
-
-  <!-- Модальне вікно -->
-  <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col modal-animate overflow-hidden">
-      <div id="modalHeader" class="flex items-start justify-between gap-4 px-5 py-3.5 bg-green-50 border-b border-green-200">
-        <div>
-          <div class="flex flex-wrap items-center gap-2 mb-1">
-            <span id="modalSubjectBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-green-600 text-white"></span>
-            <span id="modalAuthorBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-700"></span>
-            <span id="modalDateBadge" class="text-xs font-medium text-slate-800"></span>
+        <p class="text-xs sm:text-sm text-slate-500 mb-3">
+          Наскільки рівномірно розподілені коментарі протягом усього періоду навчання?
+        </p>
+        <div class="space-y-1.5">
+          <input
+            type="range"
+            id="q2"
+            min="1"
+            max="10"
+            value="5"
+            class="criteria-slider"
+            oninput="updateSliderValue('q2', 'v2')"
+          />
+          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500">
+            <span>1 — поодинокі спалахи</span>
+            <span class="text-right">10 — стабільна підтримка</span>
           </div>
-          <h2 id="modalTitle" class="text-base font-bold text-slate-900">Деталі особистого коментаря</h2>
         </div>
-        <button type="button" id="closeModalBtn" class="p-1.5 rounded-lg text-slate-700 hover:bg-slate-200/70 transition-colors" aria-label="Закрити вікно">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+      </div>
+
+      <!-- Критерій 3 -->
+      <div class="pb-5 border-b border-slate-100">
+        <div class="flex items-start justify-between gap-3 mb-1">
+          <label for="q3" class="text-sm sm:text-base font-semibold text-slate-900">
+            3. Конструктивність та конкретність коментарів
+          </label>
+          <span
+            id="v3"
+            class="shrink-0 min-w-[38px] text-center font-bold text-sm bg-green-50 text-green-800 border border-green-200 px-2 py-0.5 rounded-lg"
+            aria-live="polite"
+          >5</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 mb-3">
+          Чи зрозуміло з тексту коментарів, що саме потрібно виправити, як це зробити і чому виникла проблема?
+        </p>
+        <div class="space-y-1.5">
+          <input
+            type="range"
+            id="q3"
+            min="1"
+            max="10"
+            value="5"
+            class="criteria-slider"
+            oninput="updateSliderValue('q3', 'v3')"
+          />
+          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500">
+            <span>1 — лише емоції / питання</span>
+            <span class="text-right">10 — чіткі рекомендації</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Критерій 4 -->
+      <div class="pb-5 border-b border-slate-100">
+        <div class="flex items-start justify-between gap-3 mb-1">
+          <label for="q4" class="text-sm sm:text-base font-semibold text-slate-900">
+            4. Тон спілкування та повага
+          </label>
+          <span
+            id="v4"
+            class="shrink-0 min-w-[38px] text-center font-bold text-sm bg-green-50 text-green-800 border border-green-200 px-2 py-0.5 rounded-lg"
+            aria-live="polite"
+          >5</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 mb-3">
+          Наскільки спокійно, професійно й мотивувально сформульовані звернення до учня?
+        </p>
+        <div class="space-y-1.5">
+          <input
+            type="range"
+            id="q4"
+            min="1"
+            max="10"
+            value="5"
+            class="criteria-slider"
+            oninput="updateSliderValue('q4', 'v4')"
+          />
+          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500">
+            <span>1 — тиск / докори</span>
+            <span class="text-right">10 — підтримка й повага</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Критерій 5 -->
+      <div class="pb-2">
+        <div class="flex items-start justify-between gap-3 mb-1">
+          <label for="q5" class="text-sm sm:text-base font-semibold text-slate-900">
+            5. Передбачуваність правил гри
+          </label>
+          <span
+            id="v5"
+            class="shrink-0 min-w-[38px] text-center font-bold text-sm bg-green-50 text-green-800 border border-green-200 px-2 py-0.5 rounded-lg"
+            aria-live="polite"
+          >5</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 mb-3">
+          Чи сприяє такий ритм перевірок формуванню зрозумілого й стабільного робочого графіка для школяра?
+        </p>
+        <div class="space-y-1.5">
+          <input
+            type="range"
+            id="q5"
+            min="1"
+            max="10"
+            value="5"
+            class="criteria-slider"
+            oninput="updateSliderValue('q5', 'v5')"
+          />
+          <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500">
+            <span>1 — хаотично</span>
+            <span class="text-right">10 — чітко й системно</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Кнопки дій -->
+      <div class="flex flex-wrap items-center gap-3 pt-2">
+        <button
+          type="button"
+          onclick="calculateSurveyResult()"
+          class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer"
+        >
+          Показати підсумок
+        </button>
+        <button
+          type="button"
+          onclick="resetSurvey()"
+          class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition-colors cursor-pointer"
+        >
+          Скинути
         </button>
       </div>
+    </form>
 
-      <div id="modalBody" class="p-5 overflow-y-auto space-y-3"></div>
-
-      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
-        <button type="button" id="closeModalFooterBtn" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors">
-          Закрити
-        </button>
+    <!-- Блок результату (прихований до натискання "Показати підсумок") -->
+    <section
+      id="resultBox"
+      class="hidden mt-6 p-5 rounded-xl border border-slate-200 bg-slate-50 result-animate"
+      aria-live="polite"
+    >
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          Підсумкова оцінка
+        </span>
+        <span
+          id="avgScore"
+          class="text-2xl font-extrabold text-green-700"
+        >0.0 / 10</span>
       </div>
-    </div>
-  </div>
+
+      <!-- Візуальний індикатор середнього балу -->
+      <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mb-3">
+        <div
+          id="avgProgressBar"
+          class="h-full bg-green-600 rounded-full transition-all duration-300"
+          style="width: 0%"
+        ></div>
+      </div>
+
+      <p id="resultSummary" class="text-sm text-slate-700 leading-relaxed"></p>
+    </section>
+  </main>
 
   <script>
-    // 25 коментарів вчителя + 2 підтверджені скріншотом коментарі учениці (15–16.09)
-    const COMMENTS_DATA = [
-      // Українська мова (7 коментарів вчителя)
-      { date: "2026-11-29", subject: "Українська мова", author: "teacher", time: "08:38 EET", assignment: "11.11.Складне речення (онлайн -урок)", text: "??????" },
-      { date: "2026-11-29", subject: "Українська мова", author: "teacher", time: "22:30 EET", assignment: "23.11.Складнопідрядне речення (онлайн -урок)", text: "?????" },
-      { date: "2026-11-30", subject: "Українська мова", author: "teacher", time: "14:47 EET", assignment: "25.11. Складне речення , практично.(онлайн-урок)", text: "Чому не виконала завдання? Причина?" },
-      { date: "2026-12-03", subject: "Українська мова", author: "teacher", time: "08:02 EET", assignment: "30.11.Онлайн-урок", text: "Молодець" },
-      { date: "2026-12-15", subject: "Українська мова", author: "teacher", time: "15:37 EET", assignment: "14.12 Диктант (онлайн -урок)", text: "Помилки підкреслено. Синтаксичні рахувала,як негрубі. Якщо виникнуть питання,задавай." },
-      { date: "2026-12-21", subject: "Українська мова", author: "teacher", time: "21:47 EET", assignment: "21.12.Виконайте завдання: Контрольна робота \"Складні речення із різними видами зв'язку\"(асинхронно)", text: "Де контрольна? Чому не виконала? Нагадую,що контрольна робота -це обов'язковий вид роботи." },
-      { date: "2026-12-21", subject: "Українська мова", author: "teacher", time: "21:56 EET", assignment: "21.12.Виконайте завдання: Контрольна робота \"Складні речення із різними видами зв'язку\"(асинхронно)", text: "Тест відкритий,я чекаю до завтра." },
-
-      // Українська література (2 коментарі учениці без відповіді + 11 коментарів вчителя)
-      {
-        date: "2026-09-15",
-        subject: "Українська література",
-        author: "student",
-        authorLabel: "Учениця (Чернишенко Злата)",
-        time: "15 вер.",
-        assignment: "14.09. Вислати відео вашої розповіді напам'ять (термін здачі: 15.09 | оцінка: 1/100)",
-        text: "Не побачила завдання, можу здати завтра? (Відповіді вчителя немає)"
-      },
-      {
-        date: "2026-09-16",
-        subject: "Українська література",
-        author: "student",
-        authorLabel: "Учениця (Чернишенко Злата)",
-        time: "16 вер.",
-        assignment: "14.09. Вислати відео вашої розповіді напам'ять (прикріплено файл WIN_20260916..., здачу заблоковано | оцінка: 1/100)",
-        text: "Будь ласка, дозвольте здати відео (Відповіді вчителя немає, робота без перевірки)"
-      },
-      { date: "2026-09-21", subject: "Українська література", author: "teacher", time: "14:20 EEST", assignment: "22.08. Декламування віршів напамʼять Є.Плужника(асинхронно)", text: "Сюди завтра" },
-      { date: "2026-09-21", subject: "Українська література", author: "teacher", time: "14:21 EEST", assignment: "22.08. Декламування віршів напамʼять Є.Плужника(асинхронно)", text: "Сюди тільки завтра" },
-      { date: "2026-11-23", subject: "Українська література", author: "teacher", time: "14:47 EET", assignment: "05.11 Виконайте завдання: Майстер Корабля. Ю. Яновський(асинхронно)", text: "??????Тест не виконала" },
-      { date: "2026-11-27", subject: "Українська література", author: "teacher", time: "08:01 EET", assignment: "20.10. Твір-роздум(асинхронно)", text: "У творі відсутні тези , відсутні аргументи. Тема не розкрита." },
-      { date: "2026-11-29", subject: "Українська література", author: "teacher", time: "08:36 EET", assignment: "24.11.Виконайте завдання: Остап Вишня. 11 клас(асинхронно)", text: "?????? Тест не виконала." },
-      { date: "2026-12-03", subject: "Українська література", author: "teacher", time: "14:48 EET", assignment: "03.12. Іван Багряний \"Тигролови\"(нова тема). Перевірка домашнього завдання за твором М.Куліша \"Мина Мазайло\"", text: "Молодець" },
-      { date: "2026-12-18", subject: "Українська література", author: "teacher", time: "06:38 EET", assignment: "17.12.Виконайте завдання: підсумкова контрольна робота з укр літ за 1 семестр 11 клас(асинхронно)", text: "Чому не виконала завдання? Чекаю сьогодні до 22-00" },
-      { date: "2026-12-19", subject: "Українська література", author: "teacher", time: "13:50 EET", assignment: "17.12.Виконайте завдання: підсумкова контрольна робота з укр літ за 1 семестр 11 клас(асинхронно)", text: "Де завдання?" },
-      { date: "2026-12-21", subject: "Українська література", author: "teacher", time: "11:11 EET", assignment: "17.12.Виконайте завдання: підсумкова контрольна робота з укр літ за 1 семестр 11 клас(асинхронно)", text: "Де контрольна?Чекати більше не можу,треба виставляти оцінки." },
-      { date: "2026-12-21", subject: "Українська література", author: "teacher", time: "11:12 EET", assignment: "17.12.Виконайте завдання: підсумкова контрольна робота з укр літ за 1 семестр 11 клас(асинхронно)", text: "Пройшло 5 діб!" },
-      { date: "2026-12-22", subject: "Українська література", author: "teacher", time: "20:27 EET", assignment: "22.12.Література рідного краю(обов'язковий контрольний вид роботи) Асинхронно.", text: "Де робота?????? Це обов'язкова робота!!!!! В тебе є час до завтра. 24.12.будуть виставлені семестрові оцінки." },
-
-      // Зарубіжна література (7 коментарів вчителя)
-      { date: "2026-11-29", subject: "Зарубіжна література", author: "teacher", time: "17:46 EET", assignment: "20.11. Твір-роздум(асинхронно)", text: "??????" },
-      { date: "2026-12-01", subject: "Зарубіжна література", author: "teacher", time: "22:05 EET", assignment: "20.11. Твір-роздум(асинхронно)", text: "Твір повинен бути написаний від руки,а не надрукований .Обовʼязково містити твої власні думки, тези й аргументи,які підтверджують твою позицію.а не згенерований чи скопійований текст. Перепиши, будь ласка." },
-      { date: "2026-12-01", subject: "Зарубіжна література", author: "teacher", time: "22:07 EET", assignment: "20.11. Твір-роздум(асинхронно)", text: "Якщо ж бажання. Або можу поставити -4??????" },
-      { date: "2026-12-01", subject: "Зарубіжна література", author: "teacher", time: "22:10 EET", assignment: "20.11. Твір-роздум(асинхронно)", text: "Завтра на уроці нагадаю ,як писати твір-роздум." },
-      { date: "2026-12-01", subject: "Зарубіжна література", author: "teacher", time: "22:11 EET", assignment: "20.11. Твір-роздум(асинхронно)", text: "І тоді перепишеш" },
-      { date: "2026-12-19", subject: "Зарубіжна література", author: "teacher", time: "15:36 EET", assignment: "18.12.Підсумкова контрольна робота.Виконайте завдання: Йоганн Вольфґанґ Ґете . «Фауст». Франц Кафка «Перевтілення». Альбер Камю «Чума».(асинхронно)", text: "Де контрольна робота?" },
-      { date: "2026-12-21", subject: "Зарубіжна література", author: "teacher", time: "08:30 EET", assignment: "18.12.Підсумкова контрольна робота.Виконайте завдання: Йоганн Вольфґанґ Ґете . «Фауст». Франц Кафка «Перевтілення». Альбер Камю «Чума».(асинхронно)", text: "???? Роботу чекала 4доби!" }
+    // Ідентифікатори повзунків та відповідних бейджів
+    const CRITERIA_IDS = [
+      { input: 'q1', badge: 'v1' },
+      { input: 'q2', badge: 'v2' },
+      { input: 'q3', badge: 'v3' },
+      { input: 'q4', badge: 'v4' },
+      { input: 'q5', badge: 'v5' }
     ];
 
-    const SUBJECTS = ["Українська мова", "Українська література", "Зарубіжна література"];
-    const MONTH_NAMES_UK = { "09": "Вересень 2026", "10": "Жовтень 2026", "11": "Листопад 2026", "12": "Грудень 2026" };
-    const WEEKDAYS_UK = ["Нд", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
-
-    let filterMode = "all"; // 'all' | 'with-comments' | 'student'
-    let selectedMonth = "all";
-    let searchQuery = "";
-
-    function generateAllDates() {
-      const dates = [];
-      const current = new Date(Date.UTC(2026, 8, 1));
-      const end = new Date(Date.UTC(2026, 11, 22));
-      while (current <= end) {
-        const y = current.getUTCFullYear();
-        const m = String(current.getUTCMonth() + 1).padStart(2, "0");
-        const d = String(current.getUTCDate()).padStart(2, "0");
-        dates.push({
-          iso: `${y}-${m}-${d}`,
-          formatted: `${d}.${m}.${y}`,
-          month: m,
-          weekday: WEEKDAYS_UK[current.getUTCDay()]
-        });
-        current.setUTCDate(current.getUTCDate() + 1);
+    /**
+     * Оновлює числове значення на бейджі під час переміщення повзунка
+     */
+    function updateSliderValue(inputId, badgeId) {
+      const inputEl = document.getElementById(inputId);
+      const badgeEl = document.getElementById(badgeId);
+      if (inputEl && badgeEl) {
+        badgeEl.textContent = inputEl.value;
       }
-      return dates;
     }
 
-    function groupCommentsByDate(data) {
-      const map = {};
-      data.forEach(item => {
-        if (!map[item.date]) {
-          map[item.date] = {
-            "Українська мова": [],
-            "Українська література": [],
-            "Зарубіжна література": []
-          };
-        }
-        if (map[item.date][item.subject]) {
-          map[item.date][item.subject].push(item);
-        }
-      });
-      return map;
-    }
-
-    const ALL_DATES = generateAllDates();
-    const COMMENTS_MAP = groupCommentsByDate(COMMENTS_DATA);
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function matchesSearch(item, query) {
-      if (!query) return true;
-      const q = query.toLowerCase();
-      return (
-        item.text.toLowerCase().includes(q) ||
-        item.assignment.toLowerCase().includes(q) ||
-        item.subject.toLowerCase().includes(q) ||
-        item.time.toLowerCase().includes(q) ||
-        (item.authorLabel && item.authorLabel.toLowerCase().includes(q))
-      );
-    }
-
-    function openModal(dateInfo, subject, items) {
-      const modal = document.getElementById("detailModal");
-      const modalHeader = document.getElementById("modalHeader");
-      const subjectBadge = document.getElementById("modalSubjectBadge");
-      const authorBadge = document.getElementById("modalAuthorBadge");
-      const dateBadge = document.getElementById("modalDateBadge");
-      const modalBody = document.getElementById("modalBody");
-
-      const isStudent = items[0].author === "student";
-      modalHeader.className = isStudent
-        ? "flex items-start justify-between gap-4 px-5 py-3.5 bg-amber-50 border-b border-amber-200"
-        : "flex items-start justify-between gap-4 px-5 py-3.5 bg-green-50 border-b border-green-200";
-      subjectBadge.className = isStudent
-        ? "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-600 text-white"
-        : "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-green-600 text-white";
-      subjectBadge.textContent = subject;
-      authorBadge.textContent = isStudent ? "Учениця (без відповіді вчителя)" : "Вчитель (без відповіді учениці)";
-      dateBadge.textContent = `${dateInfo.formatted} (${dateInfo.weekday})`;
-
-      modalBody.innerHTML = items.map((item, idx) => {
-        const boxClass = item.author === "student"
-          ? "rounded-xl border border-amber-200 bg-amber-50/70 p-3.5"
-          : "rounded-xl border border-green-200 bg-green-50/60 p-3.5";
-        const borderClass = item.author === "student"
-          ? "rounded-lg bg-white border-l-4 border-[#d97706] border border-amber-200 p-3"
-          : "rounded-lg bg-white border-l-4 border-[#16a34a] border border-green-200 p-3";
-        const textClass = item.author === "student"
-          ? "text-sm font-medium text-amber-950 whitespace-pre-wrap leading-relaxed"
-          : "text-sm font-medium text-[#14532d] whitespace-pre-wrap leading-relaxed";
-
-        return `
-          <div class="${boxClass}">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <span class="text-[11px] font-semibold uppercase tracking-wider ${item.author === "student" ? "text-amber-900" : "text-green-800"}">
-                ${item.authorLabel ? escapeHtml(item.authorLabel) : (items.length > 1 ? `Коментар №${idx + 1}` : "Особистий коментар")}
-              </span>
-              <span class="inline-flex items-center px-2 py-0.5 rounded bg-white border border-slate-200 text-[11px] font-medium text-slate-800">
-                ${escapeHtml(item.time)}
-              </span>
-            </div>
-            <div class="mb-2.5">
-              <div class="text-[11px] font-medium text-slate-500 mb-0.5">Завдання</div>
-              <div class="text-xs sm:text-sm font-medium text-slate-800 leading-snug">${escapeHtml(item.assignment)}</div>
-            </div>
-            <div class="${borderClass}">
-              <div class="text-[11px] font-medium text-slate-500 mb-1">Текст коментаря</div>
-              <div class="${textClass}">${escapeHtml(item.text)}</div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      modal.classList.remove("hidden");
-      document.body.style.overflow = "hidden";
-    }
-
-    function closeModal() {
-      document.getElementById("detailModal").classList.add("hidden");
-      document.body.style.overflow = "";
-    }
-
-    function renderTable() {
-      const tbody = document.getElementById("calendarTableBody");
-      const emptyState = document.getElementById("emptyState");
-      const resultsCount = document.getElementById("resultsCount");
-      const q = searchQuery.trim();
-
-      const filteredDates = ALL_DATES.filter(dateInfo => {
-        if (selectedMonth !== "all" && dateInfo.month !== selectedMonth) return false;
-        const dayData = COMMENTS_MAP[dateInfo.iso];
-        const hasAnyComment = Boolean(dayData);
-
-        if (filterMode === "with-comments" && !hasAnyComment) return false;
-        if (filterMode === "student") {
-          if (!hasAnyComment) return false;
-          const hasStudent = SUBJECTS.some(subj => dayData[subj].some(item => item.author === "student"));
-          if (!hasStudent) return false;
-        }
-
-        if (q) {
-          if (!hasAnyComment) return false;
-          if (dateInfo.formatted.includes(q) || dateInfo.iso.includes(q)) return true;
-          return SUBJECTS.some(subj => dayData[subj].some(item => matchesSearch(item, q)));
-        }
-
-        return true;
+    /**
+     * Обчислює середню оцінку за 5 критеріями та показує нейтральний підсумок
+     */
+    function calculateSurveyResult() {
+      let sum = 0;
+      CRITERIA_IDS.forEach(({ input }) => {
+        const val = parseInt(document.getElementById(input).value, 10);
+        sum += isNaN(val) ? 5 : val;
       });
 
-      resultsCount.textContent = `Показано: ${filteredDates.length} ${
-        filteredDates.length === 1 ? "день" :
-        (filteredDates.length >= 2 && filteredDates.length <= 4 ? "дні" : "днів")
-      }`;
+      const avg = sum / CRITERIA_IDS.length;
+      const avgFormatted = avg.toFixed(1);
 
-      if (filteredDates.length === 0) {
-        tbody.innerHTML = "";
-        emptyState.classList.remove("hidden");
-        return;
+      const scoreEl = document.getElementById('avgScore');
+      const barEl = document.getElementById('avgProgressBar');
+      const summaryEl = document.getElementById('resultSummary');
+      const resultBox = document.getElementById('resultBox');
+
+      scoreEl.textContent = `${avgFormatted} / 10`;
+      barEl.style.width = `${Math.min(100, Math.max(0, avg * 10))}%`;
+
+      let summaryText = '';
+      if (avg < 4) {
+        summaryText =
+          'Низька оцінка вказує на серйозні питання до своєчасності, системності або формату зворотного зв’язку. Можливо, варто спокійно обговорити це з учителем, класним керівником або адміністрацією закладу освіти, щоб узгодити зрозумілі та взаємні правила комунікації.';
+      } else if (avg < 7) {
+        summaryText =
+          'Середня оцінка свідчить, що комунікація має як зрозумілі моменти, так і помітні зони для покращення — наприклад, регулярність, передбачуваність термінів або конкретність коментарів.';
+      } else {
+        summaryText =
+          'Висока оцінка означає, що за обраними критеріями зворотний зв’язок сприймається як послідовний, зрозумілий і конструктивний.';
       }
 
-      emptyState.classList.add("hidden");
-      tbody.innerHTML = "";
-      let lastMonth = null;
-
-      filteredDates.forEach(dateInfo => {
-        if (dateInfo.month !== lastMonth) {
-          lastMonth = dateInfo.month;
-          const monthRow = document.createElement("tr");
-          monthRow.className = "month-divider";
-          monthRow.innerHTML = `<td colspan="4">${MONTH_NAMES_UK[dateInfo.month]}</td>`;
-          tbody.appendChild(monthRow);
-        }
-
-        const dayData = COMMENTS_MAP[dateInfo.iso] || {
-          "Українська мова": [],
-          "Українська література": [],
-          "Зарубіжна література": []
-        };
-
-        const row = document.createElement("tr");
-        const dateCell = document.createElement("td");
-        dateCell.className = "date-col";
-        dateCell.innerHTML = `${dateInfo.formatted} <span style="font-weight:400; color:#94a3b8;">${dateInfo.weekday}</span>`;
-        row.appendChild(dateCell);
-
-        SUBJECTS.forEach(subject => {
-          const td = document.createElement("td");
-          const items = dayData[subject];
-
-          if (items && items.length > 0) {
-            const isStudent = items[0].author === "student";
-            td.className = isStudent ? "has-comment-student" : "has-comment-teacher";
-            td.setAttribute("role", "button");
-            td.setAttribute("tabindex", "0");
-            td.setAttribute("title", "Натисніть для перегляду повного тексту");
-
-            td.innerHTML = items.map((item, idx) => `
-              <div style="${idx > 0 ? `margin-top:3px; padding-top:3px; border-top:1px solid ${isStudent ? "#fcd34d" : "#86efac"};` : ""}">
-                <span style="font-weight:700; color:${isStudent ? "#92400e" : "#166534"};">${isStudent ? "Учениця" : escapeHtml(item.time.split(" ")[0])}</span>: ${escapeHtml(item.text)}
-              </div>
-            `).join("");
-
-            td.addEventListener("click", () => openModal(dateInfo, subject, items));
-            td.addEventListener("keydown", e => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                openModal(dateInfo, subject, items);
-              }
-            });
-          } else {
-            td.className = "empty-cell";
-            td.textContent = "—";
-          }
-
-          row.appendChild(td);
-        });
-
-        tbody.appendChild(row);
-      });
+      summaryEl.textContent = summaryText;
+      resultBox.classList.remove('hidden');
+      resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      renderTable();
-
-      const btnAll = document.getElementById("btnFilterAll");
-      const btnWithComments = document.getElementById("btnFilterWithComments");
-      const btnStudent = document.getElementById("btnFilterStudent");
-      const monthSelect = document.getElementById("monthSelect");
-      const searchInput = document.getElementById("searchInput");
-      const clearSearchBtn = document.getElementById("clearSearchBtn");
-
-      function updateFilterButtons() {
-        btnAll.className = filterMode === "all"
-          ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-slate-900 text-white"
-          : "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200";
-        btnWithComments.className = filterMode === "with-comments"
-          ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-green-700 text-white"
-          : "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-slate-100 text-slate-700 hover:bg-slate-200";
-        btnStudent.className = filterMode === "student"
-          ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-amber-600 text-white"
-          : "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100";
-      }
-
-      btnAll.addEventListener("click", () => { filterMode = "all"; updateFilterButtons(); renderTable(); });
-      btnWithComments.addEventListener("click", () => { filterMode = "with-comments"; updateFilterButtons(); renderTable(); });
-      btnStudent.addEventListener("click", () => { filterMode = "student"; updateFilterButtons(); renderTable(); });
-      monthSelect.addEventListener("change", e => { selectedMonth = e.target.value; renderTable(); });
-      searchInput.addEventListener("input", e => {
-        searchQuery = e.target.value;
-        clearSearchBtn.classList.toggle("hidden", !searchQuery.length);
-        renderTable();
+    /**
+     * Скидає всі повзунки на значення за замовчуванням (5) та приховує блок результату
+     */
+    function resetSurvey() {
+      CRITERIA_IDS.forEach(({ input, badge }) => {
+        const inputEl = document.getElementById(input);
+        const badgeEl = document.getElementById(badge);
+        if (inputEl) inputEl.value = 5;
+        if (badgeEl) badgeEl.textContent = '5';
       });
-      clearSearchBtn.addEventListener("click", () => {
-        searchQuery = "";
-        searchInput.value = "";
-        clearSearchBtn.classList.add("hidden");
-        renderTable();
-        searchInput.focus();
-      });
-
-      document.getElementById("closeModalBtn").addEventListener("click", closeModal);
-      document.getElementById("closeModalFooterBtn").addEventListener("click", closeModal);
-      document.getElementById("detailModal").addEventListener("click", e => {
-        if (e.target.id === "detailModal") closeModal();
-      });
-      document.addEventListener("keydown", e => {
-        if (e.key === "Escape" && !document.getElementById("detailModal").classList.contains("hidden")) closeModal();
-      });
-    });
+      document.getElementById('resultBox').classList.add('hidden');
+    }
   </script>
 </body>
 </html>
